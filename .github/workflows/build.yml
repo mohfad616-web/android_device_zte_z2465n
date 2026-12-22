@@ -71,8 +71,25 @@ jobs:
           cd ~/fox_src
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE=z2465n
+          echo "Loading Android build environment"
+          set +e
           source build/envsetup.sh
+          envsetup_status=$?
+          set -e
+          if (( envsetup_status != 0 )); then
+            echo "build/envsetup.sh failed with status ${envsetup_status}"
+            exit "$envsetup_status"
+          fi
+          echo "Selecting twrp_z2465n-eng"
+          set +e
           lunch twrp_z2465n-eng
+          lunch_status=$?
+          set -e
+          if (( lunch_status != 0 )); then
+            echo "lunch twrp_z2465n-eng failed with status ${lunch_status}"
+            exit "$lunch_status"
+          fi
+          echo "Building vendor_boot.img"
           mka vendorbootimage -j$(nproc --all)
           image=out/target/product/z2465n/vendor_boot.img
           test -f "$image"
