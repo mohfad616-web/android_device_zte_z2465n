@@ -1,0 +1,76 @@
+name: Build OrangeFox Recovery (Z2465N)
+
+on:
+  workflow_dispatch:
+    inputs:
+      fox_branch:
+        description: 'OrangeFox branch'
+        required: true
+        default: 'fox_12.1'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Free Disk Space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl flex g++-multilib gcc-multilib \
+            git gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev \
+            lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev \
+            libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool \
+            squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3 \
+            aria2 repo
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "Builder"
+          git config --global user.email "builder@example.com"
+          git config --global color.ui false
+
+      - name: Sync OrangeFox Source
+        run: |
+          mkdir -p ~/orangefox
+          cd ~/orangefox
+          git clone https://gitlab.com/OrangeFox/sync.git --depth=1
+          cd sync
+          ./orangefox_sync.sh --branch ${{ github.event.inputs.fox_branch }} --path ~/fox_src
+
+      - name: Clone Device Tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Copy Device Tree into Source
+        run: |
+          mkdir -p ~/fox_src/device/zte/z2465n
+          cp -r device_tree/* ~/fox_src/device/zte/z2465n/
+
+      - name: Build vendor_boot.img
+        run: |
+          cd ~/fox_src
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE=z2465n
+          source build/envsetup.sh
+          lunch twrp_z2465n-eng
+          mka vendorbootimage -j$(nproc --all)
+
+      - name: Upload Built Recovery
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-Z2465N-vendor_boot
+          path: ~/fox_src/out/target/product/z2465n/vendor_boot.img

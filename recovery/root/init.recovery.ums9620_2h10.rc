@@ -1,0 +1,34 @@
+# Recovery init for ZTE Nubia Neo 3 GT (Z2465N) - ro.hardware=ums9620_2h10
+import /init.recovery.common.rc
+import /init.recovery.usb.rc
+
+on fs
+    wait /dev/block/platform/soc/soc:ap-ahb/20200000.ufs/by-name/userdata 5
+
+service vendor.keymint-2-0 /vendor/bin/hw/android.hardware.security.keymint@2.0-unisoc.service.trusty
+    interface aidl android.hardware.security.keymint.IKeyMintDevice/default
+    user root
+    group root drmrpc
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service.trusty
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.tsupplicant /vendor/bin/tsupplicant odm/firmware odm/firmware/fingerprint vendor/firmware
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:crypto.ready=1
+    start vendor.tsupplicant
+    start vendor.keymint-2-0
+    start vendor.gatekeeper-1-0
+
+on property:ro.crypto.state=unsupported || property:ro.crypto.state=unencrypted || property:twrp.decrypt.done=true
+    stop vendor.keymint-2-0
+    stop vendor.gatekeeper-1-0
