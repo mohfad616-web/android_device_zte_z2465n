@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       fox_branch:
-        description: 'OrangeFox branch'
+        description: 'OrangeFox source branch (12.1 is the compatible branch for this tree)'
         required: true
-        default: 'fox_12.1'
+        default: '12.1'
 
 jobs:
   build:
     runs-on: ubuntu-22.04
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Free Disk Space
         uses: jlumbroso/free-disk-space@main
@@ -43,12 +43,18 @@ jobs:
           git config --global color.ui false
 
       - name: Sync OrangeFox Source
+        env:
+          FOX_BRANCH: ${{ inputs.fox_branch }}
         run: |
+          if [[ ! "$FOX_BRANCH" =~ ^(12\.1|14\.1|16\.0)$ ]]; then
+            echo "Invalid OrangeFox branch: $FOX_BRANCH"
+            exit 1
+          fi
           mkdir -p ~/orangefox
           cd ~/orangefox
           git clone https://gitlab.com/OrangeFox/sync.git --depth=1
           cd sync
-          ./orangefox_sync.sh --branch ${{ github.event.inputs.fox_branch }} --path ~/fox_src
+          ./orangefox_sync.sh --branch "$FOX_BRANCH" --path ~/fox_src
 
       - name: Clone Device Tree
         uses: actions/checkout@v4
@@ -68,6 +74,15 @@ jobs:
           source build/envsetup.sh
           lunch twrp_z2465n-eng
           mka vendorbootimage -j$(nproc --all)
+          image=out/target/product/z2465n/vendor_boot.img
+          test -f "$image"
+          size=$(stat -c '%s' "$image")
+          limit=104857600
+          if (( size > limit )); then
+            echo "vendor_boot.img is ${size} bytes; partition limit is ${limit} bytes"
+            exit 1
+          fi
+          echo "vendor_boot.img size: ${size}/${limit} bytes"
 
       - name: Upload Built Recovery
         uses: actions/upload-artifact@v4
