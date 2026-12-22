@@ -53,6 +53,20 @@ TARGET_USERIMAGES_USE_F2FS := true
 
 # Recovery & AB
 AB_OTA_UPDATER := true
+AB_OTA_PARTITIONS += \
+    boot \
+    dtbo \
+    vbmeta \
+    vbmeta_system \
+    vbmeta_vendor \
+    vendor_boot \
+    system \
+    system_ext \
+    vendor \
+    odm \
+    product \
+    vendor_dlkm \
+    system_dlkm
 BOARD_USES_RECOVERY_AS_BOOT := false
 TARGET_NO_KERNEL := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
