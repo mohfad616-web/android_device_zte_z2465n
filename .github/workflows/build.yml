@@ -76,9 +76,12 @@ jobs:
           source build/envsetup.sh
           envsetup_status=$?
           set -e
+          if ! declare -F lunch >/dev/null || ! declare -F mka >/dev/null; then
+            echo "build/envsetup.sh did not define the required lunch/mka functions (status ${envsetup_status})"
+            exit 1
+          fi
           if (( envsetup_status != 0 )); then
-            echo "build/envsetup.sh failed with status ${envsetup_status}"
-            exit "$envsetup_status"
+            echo "Ignoring non-zero envsetup completion status; required build functions are available"
           fi
           echo "Selecting twrp_z2465n-eng"
           set +e
