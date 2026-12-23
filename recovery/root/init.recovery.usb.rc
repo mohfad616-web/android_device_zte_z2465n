@@ -1,6 +1,5 @@
 on early-init
     write /sys/module/musb_hdrc/parameters/kernel_init_done 1
-    start set-usb-controller
 
 service set-usb-controller /system/bin/sh -c "setprop sys.usb.controller $(ls /sys/class/udc | head -n 1)"
     oneshot
@@ -11,6 +10,7 @@ service set-usb-controller /system/bin/sh -c "setprop sys.usb.controller $(ls /s
 
 on boot
     setprop sys.usb.config adb
+    start set-usb-controller
 
 on property:ro.boot.usbcontroller=*
     setprop sys.usb.controller ${ro.boot.usbcontroller}
