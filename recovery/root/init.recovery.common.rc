@@ -155,7 +155,7 @@ on post-fs-data
 on property:ro.debuggable=1
     write /sys/module/smsg/parameters/debug_enable 1
 
-on property:ro.bootmode=recovery
+on boot
     class_start recovery
 
 on property:sys.usb.configfs=1 && property:sys.usb.ffs.ready=1 && property:sys.usb.config=adb,vser,gser

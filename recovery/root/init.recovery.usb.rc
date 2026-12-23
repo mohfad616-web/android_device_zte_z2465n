@@ -1,7 +1,4 @@
-on early-init
-    write /sys/module/musb_hdrc/parameters/kernel_init_done 1
-
-service set-usb-controller /system/bin/sh -c "setprop sys.usb.controller $(ls /sys/class/udc | head -n 1)"
+service set-usb-controller /system/bin/sh -c "controller=$(getprop sys.usb.controller); attempt=0; while [ -z \"$controller\" ] && [ \"$attempt\" -lt 30 ]; do controller=$(ls /sys/class/udc 2>/dev/null | head -n 1); [ -n \"$controller\" ] || sleep 1; attempt=$((attempt + 1)); done; if [ -n \"$controller\" ]; then setprop sys.usb.controller \"$controller\"; [ ! -e /sys/module/musb_hdrc/parameters/kernel_init_done ] || echo 1 > /sys/module/musb_hdrc/parameters/kernel_init_done; setprop sys.usb.config adb; else log -t recovery-usb 'No USB controller found after 30 seconds'; fi"
     oneshot
     disabled
     user root
@@ -9,7 +6,6 @@ service set-usb-controller /system/bin/sh -c "setprop sys.usb.controller $(ls /s
     seclabel u:r:recovery:s0
 
 on boot
-    setprop sys.usb.config adb
     start set-usb-controller
 
 on property:ro.boot.usbcontroller=*

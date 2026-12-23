@@ -94,7 +94,8 @@ TW_NO_SCREEN_BLANK := true
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/sprd_backlight/brightness"
 TW_MAX_BRIGHTNESS := 255
 TW_DEFAULT_BRIGHTNESS := 128
-TW_LOAD_VENDOR_MODULES := "zte_tpd.ko"
+TW_LOAD_VENDOR_BOOT_MODULES := true
+TW_LOAD_VENDOR_MODULES := "sprd-drm.ko sprd-gsp.ko zte_tpd.ko musb_sprd.ko"
 
 # OrangeFox Specific
 OF_MAINTAINER := Unofficial
