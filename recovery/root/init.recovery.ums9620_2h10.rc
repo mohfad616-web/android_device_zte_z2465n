@@ -1,6 +1,5 @@
 # Recovery init for ZTE Nubia Neo 3 GT (Z2465N) - ro.hardware=ums9620_2h10
 import /init.recovery.common.rc
-import /init.recovery.usb.rc
 
 on fs
     wait /dev/block/platform/soc/soc:ap-ahb/20200000.ufs/by-name/userdata 5
