@@ -69,7 +69,7 @@ AB_OTA_PARTITIONS += \
 BOARD_USES_RECOVERY_AS_BOOT := false
 TARGET_NO_KERNEL := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
-TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
 
 # Encryption (FBE)
 TW_INCLUDE_CRYPTO := true
@@ -94,7 +94,8 @@ TW_NO_SCREEN_BLANK := true
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/sprd_backlight/brightness"
 TW_MAX_BRIGHTNESS := 255
 TW_DEFAULT_BRIGHTNESS := 128
-TW_LOAD_VENDOR_MODULES := "zte_tpd.ko"
+TW_LOAD_VENDOR_BOOT_MODULES := true
+TW_LOAD_VENDOR_MODULES := "sprd-drm.ko sprd-gsp.ko zte_tpd.ko musb_sprd.ko"
 
 # OrangeFox Specific
 OF_MAINTAINER := Unofficial
