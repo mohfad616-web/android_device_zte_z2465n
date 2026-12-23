@@ -23,17 +23,21 @@ TARGET_BOARD_PLATFORM_GPU := mali-g57
 
 # Vendor Boot v4
 BOARD_BOOT_HEADER_VERSION := 4
+BOARD_VENDOR_BOOT_HEADER_VERSION := 4
 BOARD_PAGE_SIZE := 4096
+BOARD_KERNEL_PAGESIZE := 4096
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 104857600
 BOARD_RAMDISK_USE_LZ4 := true
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb.img
+BOARD_USES_VENDOR_BOOT := true
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
+BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt
 
 BOARD_KERNEL_CMDLINE := console=ttyS1,115200n8 bootconfig
 BOARD_BOOTCONFIG := androidboot.dtbo_idx=0 androidboot.hardware=ums9620_2h10
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
-BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
 
 # Partitions
 BOARD_FLASH_BLOCK_SIZE := 262144
@@ -41,16 +45,27 @@ BOARD_HAS_LARGE_FILESYSTEM := true
 BOARD_SYSTEMIMAGE_PARTITION_TYPE := erofs
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
+TARGET_COPY_OUT_VENDOR := vendor
 BOARD_USES_METADATA_PARTITION := true
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 
-# Dynamic Partitions
-BOARD_SUPER_PARTITION_GROUPS := group_unisoc
-BOARD_GROUP_UNISOC_PARTITION_LIST := system system_ext vendor odm product vendor_dlkm system_dlkm
-
 # Recovery & AB
 AB_OTA_UPDATER := true
+AB_OTA_PARTITIONS += \
+    boot \
+    dtbo \
+    vbmeta \
+    vbmeta_system \
+    vbmeta_vendor \
+    vendor_boot \
+    system \
+    system_ext \
+    vendor \
+    odm \
+    product \
+    vendor_dlkm \
+    system_dlkm
 BOARD_USES_RECOVERY_AS_BOOT := false
 TARGET_NO_KERNEL := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
@@ -82,7 +97,7 @@ TW_DEFAULT_BRIGHTNESS := 128
 TW_LOAD_VENDOR_MODULES := "zte_tpd.ko"
 
 # OrangeFox Specific
-OF_MAINTAINER := User
+OF_MAINTAINER := Unofficial
 OF_AB_DEVICE := true
 OF_USE_GREEN_LED := 0
 OF_HIDE_NOTCH := 1
